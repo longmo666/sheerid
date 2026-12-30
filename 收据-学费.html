@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kexin_Sun_Fall2026_Schedule</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+    background: #e9ecef;
+    color: #111;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* 左侧控制面板 */
+  .controls {
+    width: 340px;
+    background: #ffffff;
+    border-right: 1px solid #d1d5db;
+    padding: 18px;
+    overflow-y: auto;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    flex-shrink: 0;
+  }
+  .controls h2 {
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: #c8102e;
+    border-bottom: 2px solid #c8102e;
+    padding-bottom: 6px;
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 6px;
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 7px 8px;
+    border: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: transparent;
+    color: #475569;
+  }
+  .mode-tab.active {
+    background: #ffffff;
+    color: #c8102e;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  .btn-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  button.action-btn {
+    flex: 1;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-random { background: #1f2937; color: #fff; }
+  .btn-print { background: #c8102e; color: #fff; }
+  button.action-btn:hover { opacity: 0.9; }
+
+  .field { margin-bottom: 9px; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 3px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+  }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #4b5563;
+    line-height: 1.48;
+    background: #f8fafc;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* 右侧纸张预览区 */
+  .preview-wrap {
+    flex: 1;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    background: #fff;
+    padding: 0.48in 0.52in;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+    font-size: 9pt;
+    line-height: 1.38;
+    color: #111;
+    position: relative;
+  }
+
+  /* 官方页眉 */
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2.5px solid #c8102e;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .neu-brand {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 20pt;
+    font-weight: 700;
+    color: #c8102e;
+    letter-spacing: -0.2px;
+    line-height: 1.08;
+  }
+  .neu-dept {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #222;
+    margin-top: 3px;
+  }
+  .neu-addr {
+    text-align: right;
+    font-size: 8pt;
+    color: #444;
+    line-height: 1.35;
+  }
+
+  .doc-title-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .doc-title {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #111;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .status-badge {
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 3px;
+    border: 1px solid #166534;
+    color: #166534;
+    background: #f0fdf4;
+  }
+
+  /* 信息卡片网格 */
+  .info-box {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 5px;
+    font-size: 8.8pt;
+  }
+  .info-item .k {
+    font-weight: 700;
+    color: #334155;
+    display: inline-block;
+    min-width: 128px;
+  }
+  .info-item .v { color: #0f172a; }
+
+  /* 表格 */
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    font-size: 8.4pt;
+  }
+  table.data-table th {
+    background: #1e293b;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: left;
+    padding: 6px 7px;
+    border: 1px solid #1e293b;
+  }
+  table.data-table td {
+    padding: 6.5px 7px;
+    border: 1px solid #cbd5e1;
+    vertical-align: top;
+  }
+  table.data-table tbody tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .num { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+
+  /* 汇总行 */
+  .summary-box {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+    margin-bottom: 16px;
+  }
+  .summary-table {
+    width: 300px;
+    border-collapse: collapse;
+    font-size: 8.8pt;
+  }
+  .summary-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .summary-table tr.total-row td {
+    font-weight: 700;
+    font-size: 9.5pt;
+    border-top: 1.5px solid #111;
+    border-bottom: 2px solid #111;
+    background: #f8fafc;
+  }
+
+  .schedule-summary {
+    display: flex;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 8px 12px;
+    font-size: 8.6pt;
+    margin-bottom: 16px;
+    border-radius: 4px;
+  }
+
+  .notes-box {
+    font-size: 8pt;
+    color: #475569;
+    line-height: 1.45;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 10px;
+    margin-top: 10px;
+  }
+  .doc-footer {
+    margin-top: 22px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 7.6pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .hidden { display: none !important; }
+
+  /* 打印样式：严格单页 */
+  @media print {
+    @page {
+      size: letter;
+      margin: 0.35in 0.45in;
+    }
+    body { background: #fff; display: block; }
+    .controls { display: none !important; }
+    .preview-wrap { padding: 0; display: block; }
+    .page {
+      width: 100%;
+      min-height: auto;
+      padding: 0;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 左侧控制栏 -->
+  <aside class="controls">
+    <h2>东北大学波士顿主校区生成器</h2>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-schedule" onclick="setMode('schedule')">课程表 (Schedule)</button>
+      <button class="mode-tab" id="tab-receipt" onclick="setMode('receipt')">学费收据 (Receipt)</button>
+    </div>
+
+    <div class="btn-group">
+      <button class="action-btn btn-random" onclick="randomizeAll()">随机新身份</button>
+      <button class="action-btn btn-print" onclick="window.print()">打印 / 存为PDF</button>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>First Name (名)</label>
+        <input id="in-fname" value="Kexin" oninput="sync()">
+      </div>
+      <div class="field">
+        <label>Last Name (姓)</label>
+        <input id="in-lname" value="Sun" oninput="sync()">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>NUID (9位学号)</label>
+        <input id="in-nuid" value="002952000" oninput="sync()">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input id="in-dob" value="08/12/2001" oninput="sync()">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>College (学院)</label>
+      <select id="in-college" onchange="sync()">
+        <option value="College of Professional Studies">College of Professional Studies</option>
+        <option value="College of Engineering">College of Engineering</option>
+        <option value="Khoury College of Computer Sciences">Khoury College of Computer Sciences</option>
+        <option value="D'Amore-McKim School of Business">D'Amore-McKim School of Business</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Program / Major (专业)</label>
+      <select id="in-major" onchange="sync()">
+        <option value="MS in Informatics">MS in Informatics</option>
+        <option value="MS in Information Systems">MS in Information Systems</option>
+        <option value="MS in Computer Science">MS in Computer Science</option>
+        <option value="MS in Data Analytics Engineering">MS in Data Analytics Engineering</option>
+        <option value="MS in Project Management">MS in Project Management</option>
+        <option value="MS in Business Analytics">MS in Business Analytics</option>
+      </select>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Term (当前学期)</label>
+        <input id="in-term" value="Fall 2026" oninput="sync()">
+      </div>
+      <div class="field">
+        <label>Issue / Print Date</label>
+        <input id="in-date" value="December 15, 2026" oninput="sync()">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Receipt / Doc ID</label>
+        <input id="in-docid" value="NEU-2026-847291" oninput="sync()">
+      </div>
+      <div class="field">
+        <label>Payment Date (收据用)</label>
+        <input id="in-paydate" value="November 14, 2026" oninput="sync()">
+      </div>
+    </div>
+
+    <div class="tip">
+      <strong>使用说明：</strong><br>
+      1. 顶部可切换导出 <b>课程表</b> 或 <b>学费收据</b>（均为波士顿主校区 USD / 当前在读学期）。<br>
+      2. 打印弹窗中目标选 <b>另存为 PDF</b>，取消“页眉和页脚”，勾选“背景图形”。<br>
+      3. 建议优先单独上传 <b>课程表 PDF</b> 测试。
+    </div>
+  </aside>
+
+  <!-- 右侧可打印文档 -->
+  <main class="preview-wrap">
+    <div class="page">
+
+      <!-- ==================== 模式 1：课程表 ==================== -->
+      <div id="view-schedule">
+        <div class="doc-header">
+          <div>
+            <div class="neu-brand">Northeastern University</div>
+            <div class="neu-dept">Office of the University Registrar</div>
+          </div>
+          <div class="neu-addr">
+            271 Huntington Avenue, 230 Richards Hall<br>
+            Boston, MA 02115-5000, United States<br>
+            Tel: (617) 373-2300 | registrar@northeastern.edu
+          </div>
+        </div>
+
+        <div class="doc-title-bar">
+          <div class="doc-title">Official Student Class Schedule</div>
+          <div class="status-badge">ENROLLED — FULL-TIME</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-grid">
+            <div class="info-item"><span class="k">Student Name:</span> <span class="v" id="s-name"></span></div>
+            <div class="info-item"><span class="k">Northeastern ID:</span> <span class="v" id="s-nuid"></span></div>
+            <div class="info-item"><span class="k">Date of Birth:</span> <span class="v" id="s-dob"></span></div>
+            <div class="info-item"><span class="k">Academic Term:</span> <span class="v" id="s-term"></span></div>
+            <div class="info-item"><span class="k">College:</span> <span class="v" id="s-college"></span></div>
+            <div class="info-item"><span class="k">Term Dates:</span> <span class="v">09/02/2026 – 12/18/2026</span></div>
+            <div class="info-item"><span class="k">Degree / Program:</span> <span class="v" id="s-major"></span></div>
+            <div class="info-item"><span class="k">Campus Location:</span> <span class="v">Boston Main Campus</span></div>
+            <div class="info-item"><span class="k">Academic Level:</span> <span class="v">Graduate (Master's)</span></div>
+            <div class="info-item"><span class="k">Date Issued:</span> <span class="v" id="s-date"></span></div>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 9%;">CRN</th>
+              <th style="width: 13%;">Course</th>
+              <th style="width: 26%;">Course Title</th>
+              <th style="width: 7%;" class="center">Cr.</th>
+              <th style="width: 19%;">Days &amp; Time</th>
+              <th style="width: 15%;">Location</th>
+              <th style="width: 11%;">Status</th>
+            </tr>
+          </thead>
+          <tbody id="s-courses-body"></tbody>
+        </table>
+
+        <div class="schedule-summary">
+          <div><strong>Enrollment Status:</strong> Active / Registered (Full-Time Graduate)</div>
+          <div><strong>Academic Standing:</strong> Good Standing</div>
+          <div><strong>Total Registered Credits:</strong> <span id="s-credits">12.00</span></div>
+        </div>
+
+        <div class="notes-box">
+          <strong>Enrollment Verification Notice:</strong> This official student class schedule confirms active course registration for the academic term indicated above at Northeastern University (Boston, MA). Course meeting times and room assignments are subject to official Registrar updates via the Student Hub portal.
+        </div>
+
+        <div class="doc-footer">
+          <span>Document Reference: <strong id="s-docid"></strong></span>
+          <span>Northeastern University — Boston, MA</span>
+          <span>Printed: <span id="s-date2"></span></span>
+        </div>
+      </div>
+
+      <!-- ==================== 模式 2：学费收据 ==================== -->
+      <div id="view-receipt" class="hidden">
+        <div class="doc-header">
+          <div>
+            <div class="neu-brand">Northeastern University</div>
+            <div class="neu-dept">Student Financial Services</div>
+          </div>
+          <div class="neu-addr">
+            354 Richards Hall, 360 Huntington Avenue<br>
+            Boston, MA 02115-5000, United States<br>
+            Tel: (617) 373-3190 | sfs@northeastern.edu
+          </div>
+        </div>
+
+        <div class="doc-title-bar">
+          <div class="doc-title">Tuition &amp; Fee Payment Receipt</div>
+          <div class="status-badge">PAID IN FULL</div>
+        </div>
+
+        <div class="info-box">
+          <div class="info-grid">
+            <div class="info-item"><span class="k">Student Name:</span> <span class="v" id="r-name"></span></div>
+            <div class="info-item"><span class="k">Receipt Number:</span> <span class="v" id="r-docid"></span></div>
+            <div class="info-item"><span class="k">Northeastern ID:</span> <span class="v" id="r-nuid"></span></div>
+            <div class="info-item"><span class="k">Payment Date:</span> <span class="v" id="r-paydate"></span></div>
+            <div class="info-item"><span class="k">Date of Birth:</span> <span class="v" id="r-dob"></span></div>
+            <div class="info-item"><span class="k">Statement Date:</span> <span class="v" id="r-date"></span></div>
+            <div class="info-item"><span class="k">Degree / Program:</span> <span class="v" id="r-major"></span></div>
+            <div class="info-item"><span class="k">Academic Term:</span> <span class="v" id="r-term"></span></div>
+            <div class="info-item"><span class="k">Campus:</span> <span class="v">Boston Main Campus</span></div>
+            <div class="info-item"><span class="k">Payment Method:</span> <span class="v">Electronic Bank Transfer (ACH)</span></div>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 14%;">Term Code</th>
+              <th style="width: 54%;">Description of Charges &amp; Payments</th>
+              <th style="width: 16%;" class="num">Charges (USD)</th>
+              <th style="width: 16%;" class="num">Credits (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="r-items-body"></tbody>
+        </table>
+
+        <div class="summary-box">
+          <table class="summary-table">
+            <tr>
+              <td>Total Term Charges</td>
+              <td class="num" id="r-total-chg">$15,890.00</td>
+            </tr>
+            <tr>
+              <td>Total Payments Received</td>
+              <td class="num" id="r-total-pay">-$15,890.00</td>
+            </tr>
+            <tr class="total-row">
+              <td>Current Balance Due</td>
+              <td class="num">$0.00</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="notes-box">
+          <strong>Official Receipt Confirmation:</strong> This receipt confirms payment posted to the student's Northeastern University account for the specified academic term (September 2, 2026 – December 18, 2026). Please retain this document for your personal and institutional records. For billing inquiries, contact Student Financial Services at (617) 373-3190.
+        </div>
+
+        <div class="doc-footer">
+          <span>Transaction Ref: <strong id="r-docid2"></strong></span>
+          <span>Northeastern University — Boston, MA</span>
+          <span>Issued: <span id="r-date2"></span></span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+<script>
+  let currentMode = 'schedule';
+
+  const coursePool = [
+    { crn: '14829', code: 'INFO 5100', title: 'Application Engineering and Development', cr: '4.00', time: 'Mon / Thu 1:35 PM - 3:15 PM', loc: 'Snell Library 012' },
+    { crn: '15204', code: 'DAMG 6210', title: 'Data Management and Database Design', cr: '4.00', time: 'Tue / Fri 10:30 AM - 12:10 PM', loc: 'West Village H 210' },
+    { crn: '16038', code: 'CSYE 6200', title: 'Concepts of Object-Oriented Design', cr: '4.00', time: 'Wed 6:00 PM - 9:20 PM', loc: 'Shillman Hall 320' },
+    { crn: '13912', code: 'CS 5010', title: 'Programming Design Paradigm', cr: '4.00', time: 'Mon / Wed 3:25 PM - 5:05 PM', loc: 'Ryder Hall 155' },
+    { crn: '17455', code: 'CS 5800', title: 'Algorithms', cr: '4.00', time: 'Tue / Thu 1:35 PM - 3:15 PM', loc: 'Richards Hall 235' },
+    { crn: '18102', code: 'IE 6700', title: 'Data Management for Analytics', cr: '4.00', time: 'Tue 6:00 PM - 9:20 PM', loc: 'Behrakis 205' },
+    { crn: '14410', code: 'PJM 6005', title: 'Project Scope Management', cr: '4.00', time: 'Thu 6:00 PM - 9:20 PM', loc: 'Dodge Hall 140' },
+    { crn: '16921', code: 'ITC 6000', title: 'Database Management Systems', cr: '4.00', time: 'Mon / Thu 9:50 AM - 11:30 AM', loc: 'Churchill Hall 103' }
+  ];
+
+  let activeCourses = [coursePool[0], coursePool[1], coursePool[7]];
+  let currentTuition = 14880;
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('tab-schedule').classList.toggle('active', mode === 'schedule');
+    document.getElementById('tab-receipt').classList.toggle('active', mode === 'receipt');
+    document.getElementById('view-schedule').classList.toggle('hidden', mode !== 'schedule');
+    document.getElementById('view-receipt').classList.toggle('hidden', mode !== 'receipt');
+    sync();
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  const fnames = ['Kexin', 'Yifan', 'Zixuan', 'Haoran', 'Jiayi', 'Wenbo', 'Siyu', 'Jiaming', 'Yutong', 'Mingxuan'];
+  const lnames = ['Sun', 'Zhou', 'Ma', 'Chen', 'Lin', 'Xu', 'Wu', 'Zhang', 'Gao', 'He'];
+  const months = ['October', 'November', 'December'];
+
+  function randomizeAll() {
+    document.getElementById('in-fname').value = fnames[Math.floor(Math.random() * fnames.length)];
+    document.getElementById('in-lname').value = lnames[Math.floor(Math.random() * lnames.length)];
+    document.getElementById('in-nuid').value = '002' + String(Math.floor(100000 + Math.random() * 900000));
+
+    const y = 2000 + Math.floor(Math.random() * 4);
+    const m = 1 + Math.floor(Math.random() * 12);
+    const d = 1 + Math.floor(Math.random() * 28);
+    document.getElementById('in-dob').value = `${pad(m)}/${pad(d)}/${y}`;
+
+    const colSel = document.getElementById('in-college');
+    colSel.selectedIndex = Math.floor(Math.random() * colSel.options.length);
+    const majSel = document.getElementById('in-major');
+    majSel.selectedIndex = Math.floor(Math.random() * majSel.options.length);
+
+    const issueDay = 1 + Math.floor(Math.random() * 20);
+    document.getElementById('in-date').value = `December ${issueDay}, 2026`;
+    const payDay = 5 + Math.floor(Math.random() * 20);
+    document.getElementById('in-paydate').value = `November ${payDay}, 2026`;
+
+    const refNum = Math.floor(100000 + Math.random() * 900000);
+    document.getElementById('in-docid').value = `NEU-2026-${refNum}`;
+
+    // 随机抽 3 门课
+    const shuffled = [...coursePool].sort(() => 0.5 - Math.random());
+    activeCourses = shuffled.slice(0, 3);
+    currentTuition = [14880, 15240, 15600, 16080][Math.floor(Math.random() * 4)];
+
+    sync();
+  }
+
+  function fmtUSD(n) {
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderTables() {
+    // 渲染课程表
+    const tbody = document.getElementById('s-courses-body');
+    tbody.innerHTML = activeCourses.map(c => `
+      <tr>
+        <td>${c.crn}</td>
+        <td><strong>${c.code}</strong></td>
+        <td>${c.title}</td>
+        <td class="center">${c.cr}</td>
+        <td>${c.time}</td>
+        <td>${c.loc}</td>
+        <td>Registered</td>
+      </tr>
+    `).join('');
+
+    // 渲染学费明细
+    const recFee = 70;
+    const healthFee = 225;
+    const studentFee = 115;
+    const intlFee = 150;
+    const total = currentTuition + recFee + healthFee + studentFee + intlFee;
+
+    const rbody = document.getElementById('r-items-body');
+    rbody.innerHTML = `
+      <tr>
+        <td>202610</td>
+        <td>Graduate Tuition — Full-Time (12.0 Credits, Fall 2026)</td>
+        <td class="num">${fmtUSD(currentTuition)}</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td>202610</td>
+        <td>Campus Recreation &amp; Wellness Fee</td>
+        <td class="num">${fmtUSD(recFee)}</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td>202610</td>
+        <td>Student Health &amp; Counseling Services Fee</td>
+        <td class="num">${fmtUSD(healthFee)}</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td>202610</td>
+        <td>Graduate Student Activity &amp; Campus Fee</td>
+        <td class="num">${fmtUSD(studentFee)}</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td>202610</td>
+        <td>International Student Administrative Fee</td>
+        <td class="num">${fmtUSD(intlFee)}</td>
+        <td class="num"></td>
+      </tr>
+      <tr>
+        <td>202610</td>
+        <td><strong>Payment Received — Electronic Transfer (Ref #${document.getElementById('in-docid').value})</strong></td>
+        <td class="num"></td>
+        <td class="num"><strong>-${fmtUSD(total)}</strong></td>
+      </tr>
+    `;
+
+    document.getElementById('r-total-chg').textContent = fmtUSD(total);
+    document.getElementById('r-total-pay').textContent = '-' + fmtUSD(total);
+  }
+
+  function sync() {
+    const fn = document.getElementById('in-fname').value.trim();
+    const ln = document.getElementById('in-lname').value.trim();
+    const fullName = `${fn} ${ln}`.trim();
+    const nuid = document.getElementById('in-nuid').value.trim();
+    const dob = document.getElementById('in-dob').value.trim();
+    const college = document.getElementById('in-college').value;
+    const major = document.getElementById('in-major').value;
+    const term = document.getElementById('in-term').value.trim();
+    const date = document.getElementById('in-date').value.trim();
+    const docid = document.getElementById('in-docid').value.trim();
+    const paydate = document.getElementById('in-paydate').value.trim();
+
+    // Schedule fields
+    document.getElementById('s-name').textContent = fullName;
+    document.getElementById('s-nuid').textContent = nuid;
+    document.getElementById('s-dob').textContent = dob;
+    document.getElementById('s-college').textContent = college;
+    document.getElementById('s-major').textContent = major;
+    document.getElementById('s-term').textContent = `${term} (202610)`;
+    document.getElementById('s-date').textContent = date;
+    document.getElementById('s-date2').textContent = date;
+    document.getElementById('s-docid').textContent = docid;
+
+    // Receipt fields
+    document.getElementById('r-name').textContent = fullName;
+    document.getElementById('r-nuid').textContent = nuid;
+    document.getElementById('r-dob').textContent = dob;
+    document.getElementById('r-major').textContent = major;
+    document.getElementById('r-term').textContent = `${term} (202610)`;
+    document.getElementById('r-date').textContent = date;
+    document.getElementById('r-date2').textContent = date;
+    document.getElementById('r-paydate').textContent = paydate;
+    document.getElementById('r-docid').textContent = docid;
+    document.getElementById('r-docid2').textContent = docid;
+
+    renderTables();
+
+    const safeName = `${fn}_${ln}`.replace(/\s+/g, '_');
+    const suffix = currentMode === 'schedule' ? 'Fall2026_Schedule' : 'Fall2026_Tuition_Receipt';
+    document.title = `${safeName}_${suffix}`;
+  }
+
+  sync();
+</script>
+</body>
+</html>
